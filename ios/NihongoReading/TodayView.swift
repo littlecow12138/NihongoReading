@@ -72,8 +72,11 @@ struct TodayView: View {
             }
             .padding(16)
         }
+        .background(Theme.washi)
         .task(id: loadToken) {
             guard isActive else { return }
+            // Let the beige home frame commit before the first network call.
+            await Task.yield()
             await load(force: false)
         }
         .refreshable { await load(force: true) }
