@@ -81,7 +81,7 @@ struct ReviewView: View {
         .padding(16)
         .background(Theme.washi.ignoresSafeArea())
         .navigationBarBackButtonHidden(true)
-        .enableInteractivePopGesture()
+        .edgeSwipeBack()
         .task { await load() }
         .onDisappear { library.invalidate() }
     }
