@@ -3,7 +3,8 @@ import SwiftUI
 struct TodayView: View {
     @Binding var path: NavigationPath
     @Binding var tab: TabItem
-    @State private var home: HomePayload?
+    var isActive: Bool
+    @EnvironmentObject private var library: LibraryStore
     @State private var errorText: String?
 
     var body: some View {
@@ -34,7 +35,7 @@ struct TodayView: View {
 
                 CardBlock {
                     Text("到期生词").font(.system(size: 13)).foregroundStyle(Theme.muted)
-                    Text("\(home?.dueCount ?? 0)")
+                    Text("\(library.home?.dueCount ?? 0)")
                         .font(.system(size: 34, weight: .bold))
                         .foregroundStyle(Theme.shu)
                     Text("新词优先，其次是错过的词。每天最多 20 条。")
@@ -45,7 +46,7 @@ struct TodayView: View {
 
                 CardBlock {
                     Text("笔记").font(.system(size: 13)).foregroundStyle(Theme.muted)
-                    Text("已积累 \(home?.notesCount ?? 0) 条")
+                    Text("已积累 \(library.home?.notesCount ?? 0) 条")
                         .font(.system(size: 18, weight: .bold))
                         .foregroundStyle(Theme.ink)
                     Text("短文练习和批改在 Cursor 里完成。这里只收整理好的生词、语法和搭配。")
@@ -71,14 +72,24 @@ struct TodayView: View {
             }
             .padding(16)
         }
-        .task { await load() }
-        .onAppear { Task { await load() } }
-        .refreshable { await load() }
+        .task(id: loadToken) {
+            guard isActive else { return }
+            await load(force: false)
+        }
+        .refreshable { await load(force: true) }
+        .onChange(of: path.count) { previous, next in
+            guard isActive, next == 0, previous > 0 else { return }
+            Task { await load(force: true) }
+        }
     }
 
-    private func load() async {
+    private var loadToken: String {
+        "\(isActive)-\(library.refreshGeneration)"
+    }
+
+    private func load(force: Bool) async {
         do {
-            home = try await APIClient.shared.home()
+            _ = try await library.loadHome(force: force)
             errorText = nil
         } catch {
             errorText = error.localizedDescription

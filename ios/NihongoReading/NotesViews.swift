@@ -2,7 +2,9 @@ import SwiftUI
 
 struct NotesView: View {
     @Binding var path: NavigationPath
+    var isActive: Bool
     @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var library: LibraryStore
     @State private var filter = "all"
     @State private var query = ""
     @State private var notes: [NoteItem] = []
@@ -19,7 +21,8 @@ struct NotesView: View {
                     ForEach([("all", "全部"), ("word", "生词"), ("grammar", "语法"), ("phrase", "搭配")], id: \.0) { item in
                         Button(item.1) {
                             filter = item.0
-                            Task { await load() }
+                            applyCachedNotes()
+                            Task { await load(force: true) }
                         }
                         .font(.system(size: 13, weight: .semibold))
                         .padding(.horizontal, 12)
@@ -36,7 +39,10 @@ struct NotesView: View {
                     .padding(10)
                     .background(Theme.card)
                     .overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.line, lineWidth: 1.5))
-                    .onSubmit { Task { await load() } }
+                    .onSubmit {
+                        applyCachedNotes()
+                        Task { await load(force: true) }
+                    }
 
                 ForEach(notes) { note in
                     Button {
@@ -64,12 +70,29 @@ struct NotesView: View {
             }
             .padding(16)
         }
-        .task { await load() }
+        .task(id: loadToken) {
+            guard isActive else { return }
+            applyCachedNotes()
+            await load(force: false)
+        }
+        .refreshable { await load(force: true) }
+        .onAppear { applyCachedNotes() }
     }
 
-    private func load() async {
+    private var loadToken: String {
+        "\(isActive)-\(library.refreshGeneration)"
+    }
+
+    private func applyCachedNotes() {
+        if let cached = library.notes(kind: filter, query: query) {
+            notes = cached
+        }
+    }
+
+    private func load(force: Bool) async {
+        applyCachedNotes()
         do {
-            notes = try await APIClient.shared.notes(kind: filter, query: query)
+            notes = try await library.loadNotes(kind: filter, query: query, force: force)
             errorText = nil
         } catch {
             errorText = error.localizedDescription

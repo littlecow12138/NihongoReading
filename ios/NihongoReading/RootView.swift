@@ -8,21 +8,38 @@ enum TabItem: String, CaseIterable {
 }
 
 struct RootView: View {
+    @EnvironmentObject private var library: LibraryStore
+    @Environment(\.scenePhase) private var scenePhase
     @State private var tab: TabItem = .today
     @State private var path = NavigationPath()
     @State private var keyboardVisible = false
+    @State private var openedTabs: Set<TabItem> = [.today]
+    @State private var hasBeenActive = false
 
     var body: some View {
         NavigationStack(path: $path) {
             VStack(spacing: 0) {
-                Group {
-                    switch tab {
-                    case .today:
-                        TodayView(path: $path, tab: $tab)
-                    case .notes:
-                        NotesView(path: $path)
-                    case .quiz:
+                ZStack {
+                    if openedTabs.contains(.today) {
+                        TodayView(path: $path, tab: $tab, isActive: tab == .today)
+                            .opacity(tab == .today ? 1 : 0)
+                            .allowsHitTesting(tab == .today)
+                            .accessibilityHidden(tab != .today)
+                            .zIndex(tab == .today ? 1 : 0)
+                    }
+                    if openedTabs.contains(.notes) {
+                        NotesView(path: $path, isActive: tab == .notes)
+                            .opacity(tab == .notes ? 1 : 0)
+                            .allowsHitTesting(tab == .notes)
+                            .accessibilityHidden(tab != .notes)
+                            .zIndex(tab == .notes ? 1 : 0)
+                    }
+                    if openedTabs.contains(.quiz) {
                         QuizView()
+                            .opacity(tab == .quiz ? 1 : 0)
+                            .allowsHitTesting(tab == .quiz)
+                            .accessibilityHidden(tab != .quiz)
+                            .zIndex(tab == .quiz ? 1 : 0)
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -49,6 +66,20 @@ struct RootView: View {
             }
         }
         .tint(Theme.shu)
+        .onChange(of: tab) { previous, next in
+            openedTabs.insert(next)
+            if previous == .quiz && next != .quiz {
+                library.invalidate()
+            }
+        }
+        .onChange(of: scenePhase) { previous, next in
+            if next == .active {
+                if hasBeenActive && previous != .active {
+                    library.invalidate()
+                }
+                hasBeenActive = true
+            }
+        }
     }
 
     private var tabBar: some View {
