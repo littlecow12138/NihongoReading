@@ -1,7 +1,6 @@
 import Foundation
 
 enum AppConfig {
-    /// Change this to your Aliyun HTTPS origin before installing on a phone.
-    static let baseURL = URL(string: "http://127.0.0.1:8000")!
-    static let accessToken = "dev-token"
+    static let baseURL = URL(string: "https://sunjingshuang.tech")!
+    static let accessToken = "PiISljloKnXyfCPa0lWxDkpoHonE0IctnKoXI_Ky0n0"
 }

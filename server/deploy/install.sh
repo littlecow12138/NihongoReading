@@ -3,9 +3,10 @@ set -euo pipefail
 
 APP_DIR=${APP_DIR:-/opt/nihongo}
 REPO_DIR=$(cd "$(dirname "$0")/../.." && pwd)
+NGINX_SITE=${NGINX_SITE:-/etc/nginx/sites-available/tripplan-api}
 
 sudo apt-get update
-sudo apt-get install -y python3 python3-venv python3-pip nginx rsync
+sudo apt-get install -y python3 python3-venv python3-pip rsync
 
 sudo mkdir -p "$APP_DIR/server/data"
 sudo rsync -a --delete \
@@ -26,12 +27,12 @@ fi
 sudo chown -R www-data:www-data "$APP_DIR"
 
 sudo cp "$REPO_DIR/server/deploy/nihongo.service" /etc/systemd/system/nihongo.service
-sudo cp "$REPO_DIR/server/deploy/nginx.conf" /etc/nginx/sites-available/nihongo
-sudo ln -sfn /etc/nginx/sites-available/nihongo /etc/nginx/sites-enabled/nihongo
-sudo rm -f /etc/nginx/sites-enabled/default
 sudo systemctl daemon-reload
 sudo systemctl enable --now nihongo
-sudo nginx -t
-sudo systemctl reload nginx
 
-echo "Health check: curl -s http://127.0.0.1/v1/health"
+if [ -f "$NGINX_SITE" ] && ! grep -q 'location \^~ /v1/' "$NGINX_SITE"; then
+  echo "Add server/deploy/nginx-v1.location.conf to each sunjingshuang.tech server block in $NGINX_SITE"
+  echo "Then run: sudo nginx -t && sudo systemctl reload nginx"
+fi
+
+echo "Health check: curl -s https://sunjingshuang.tech/v1/health"
