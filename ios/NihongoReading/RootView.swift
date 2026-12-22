@@ -66,6 +66,7 @@ struct RootView: View {
             }
         }
         .tint(Theme.shu)
+        .background(Theme.washi.ignoresSafeArea())
         .onChange(of: tab) { previous, next in
             openedTabs.insert(next)
             if previous == .quiz && next != .quiz {
