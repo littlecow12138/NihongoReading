@@ -1,0 +1,13 @@
+[Unit]
+Description=NihongoReading API
+After=network.target
+
+[Service]
+WorkingDirectory=/opt/nihongo/server
+EnvironmentFile=/opt/nihongo/server/.env
+ExecStart=/opt/nihongo/server/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000
+Restart=always
+User=www-data
+
+[Install]
+WantedBy=multi-user.target
