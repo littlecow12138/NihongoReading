@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 enum TabItem: String, CaseIterable {
     case today = "今日"
@@ -9,6 +10,7 @@ enum TabItem: String, CaseIterable {
 struct RootView: View {
     @State private var tab: TabItem = .today
     @State private var path = NavigationPath()
+    @State private var keyboardVisible = false
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -24,7 +26,9 @@ struct RootView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                tabBar
+                if !keyboardVisible {
+                    tabBar
+                }
             }
             .background(Theme.washi.ignoresSafeArea())
             .navigationDestination(for: Route.self) { route in
@@ -36,6 +40,12 @@ struct RootView: View {
                 case .note(let item):
                     NoteDetailView(note: item)
                 }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+                setKeyboardVisible(true)
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+                setKeyboardVisible(false)
             }
         }
         .tint(Theme.shu)
@@ -63,6 +73,15 @@ struct RootView: View {
         }
         .background(Theme.card)
         .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
+    }
+
+    private func setKeyboardVisible(_ visible: Bool) {
+        // Instantly drop the custom tab bar so it does not animate against the keyboard.
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            keyboardVisible = visible
+        }
     }
 }
 
