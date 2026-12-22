@@ -16,8 +16,6 @@
 		A10000000000000000000007 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000017 /* RootView.swift */; };
 		A10000000000000000000008 /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000018 /* TodayView.swift */; };
 		A10000000000000000000009 /* ReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000019 /* ReviewView.swift */; };
-		A1000000000000000000000A /* PracticeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000001A /* PracticeView.swift */; };
-		A1000000000000000000000B /* ResultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000001B /* ResultView.swift */; };
 		A1000000000000000000000C /* NotesViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000001C /* NotesViews.swift */; };
 		A1000000000000000000000D /* QuizView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000001D /* QuizView.swift */; };
 		A1000000000000000000000E /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000000000000000000001E /* SettingsView.swift */; };
@@ -35,8 +33,6 @@
 		A10000000000000000000017 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		A10000000000000000000018 /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
 		A10000000000000000000019 /* ReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewView.swift; sourceTree = "<group>"; };
-		A1000000000000000000001A /* PracticeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeView.swift; sourceTree = "<group>"; };
-		A1000000000000000000001B /* ResultView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResultView.swift; sourceTree = "<group>"; };
 		A1000000000000000000001C /* NotesViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotesViews.swift; sourceTree = "<group>"; };
 		A1000000000000000000001D /* QuizView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuizView.swift; sourceTree = "<group>"; };
 		A1000000000000000000001E /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
@@ -83,8 +79,6 @@
 				A10000000000000000000017 /* RootView.swift */,
 				A10000000000000000000018 /* TodayView.swift */,
 				A10000000000000000000019 /* ReviewView.swift */,
-				A1000000000000000000001A /* PracticeView.swift */,
-				A1000000000000000000001B /* ResultView.swift */,
 				A1000000000000000000001C /* NotesViews.swift */,
 				A1000000000000000000001D /* QuizView.swift */,
 				A1000000000000000000001E /* SettingsView.swift */,
@@ -168,8 +162,6 @@
 				A10000000000000000000007 /* RootView.swift in Sources */,
 				A10000000000000000000008 /* TodayView.swift in Sources */,
 				A10000000000000000000009 /* ReviewView.swift in Sources */,
-				A1000000000000000000000A /* PracticeView.swift in Sources */,
-				A1000000000000000000000B /* ResultView.swift in Sources */,
 				A1000000000000000000000C /* NotesViews.swift in Sources */,
 				A1000000000000000000000D /* QuizView.swift in Sources */,
 				A1000000000000000000000E /* SettingsView.swift in Sources */,

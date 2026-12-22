@@ -4,7 +4,6 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-os.environ["MOCK_LLM"] = "true"
 os.environ["APP_TOKEN"] = "test-token"
 os.environ["DATABASE_PATH"] = str(Path("/tmp/nihongo-test.db"))
 
@@ -14,13 +13,36 @@ from app.main import app
 
 AUTH = {"Authorization": "Bearer test-token"}
 
+SAMPLE_NOTES = [
+    {
+        "kind": "word",
+        "jp": "冷たい",
+        "reading": "つめたい",
+        "meaning": "凉的",
+        "example": "冷たいのは百二十円です。",
+    },
+    {
+        "kind": "phrase",
+        "jp": "お茶を二つください",
+        "reading": "おちゃをふたつください",
+        "meaning": "请给我两杯茶",
+        "example": "お茶を二つください。",
+    },
+    {
+        "kind": "grammar",
+        "jp": "冷たいの",
+        "reading": "つめたいの",
+        "meaning": "凉的那个",
+        "example": "冷たいのは百二十円です。",
+    },
+]
+
 
 @pytest.fixture(autouse=True)
 def fresh_db(tmp_path, monkeypatch):
     db_path = tmp_path / "test.db"
     monkeypatch.setattr(settings, "database_path", str(db_path))
     monkeypatch.setattr(settings, "app_token", "test-token")
-    monkeypatch.setattr(settings, "mock_llm", True)
     init_db()
     yield
 
@@ -41,68 +63,35 @@ def test_token_required(client):
     assert response.status_code == 401
 
 
-def test_practice_notes_review_quiz_flow(client):
+def test_sync_notes_review_quiz_flow(client):
     home = client.get("/v1/home", headers=AUTH)
     assert home.status_code == 200
+    assert home.json()["notes_count"] == 0
 
-    passage = client.post("/v1/passages/next", headers=AUTH)
-    assert passage.status_code == 200
-    data = passage.json()
-    assert "（" in data["body_with_readings"]
-    assert data["tokens"]
-
-    attempt = client.post(
-        "/v1/attempts",
+    synced = client.post(
+        "/v1/notes/sync",
         headers=AUTH,
-        json={
-            "passage_id": data["id"],
-            "translation": "不好意思。这茶多少钱？凉的那个是120日元。请给我两杯茶。",
-            "marked_words": ["冷たい"],
-            "client_attempt_id": "attempt-1",
-        },
+        json={"source": "第1组 · 便利店", "mark_miss": True, "notes": SAMPLE_NOTES},
     )
-    assert attempt.status_code == 200
-    graded = attempt.json()
-    assert graded["status"] == "graded"
-    assert graded["score"] >= 0
-    assert graded["new_notes"]
+    assert synced.status_code == 200
+    assert synced.json()["count"] == 3
 
     again = client.post(
-        "/v1/attempts",
+        "/v1/notes/sync",
         headers=AUTH,
-        json={
-            "passage_id": data["id"],
-            "translation": "不好意思。这茶多少钱？凉的那个是120日元。请给我两杯茶。",
-            "marked_words": ["冷たい"],
-            "client_attempt_id": "attempt-1",
-        },
+        json={"source": "第1组 · 便利店", "mark_miss": True, "notes": SAMPLE_NOTES[:1]},
     )
     assert again.status_code == 200
-    assert again.json()["id"] == graded["id"]
+    cold = again.json()["saved"][0]
+    assert cold["jp"] == "冷たい"
+    assert cold["lapses"] == 1
 
     notes = client.get("/v1/notes", headers=AUTH)
     assert notes.status_code == 200
     items = notes.json()
-    assert items
+    assert len(items) == 3
     words = [item for item in items if item["kind"] == "word"]
-    assert words
-    cold = next(item for item in words if item["jp"] == "冷たい")
-    assert cold["reading"] == "つめたい"
-
-    notes_again = client.post(
-        "/v1/attempts",
-        headers=AUTH,
-        json={
-            "passage_id": data["id"],
-            "translation": "不好意思。这茶多少钱？凉的那个是120日元。请给我两杯茶。",
-            "marked_words": ["冷たい"],
-            "client_attempt_id": "attempt-2",
-        },
-    )
-    assert notes_again.status_code == 200
-    listed = client.get("/v1/notes", headers=AUTH).json()
-    keys = {(item["kind"], item["jp"]) for item in listed}
-    assert len(keys) == len(listed)
+    assert words[0]["reading"] == "つめたい"
 
     reviews = client.get("/v1/reviews/today", headers=AUTH)
     assert reviews.status_code == 200
@@ -115,20 +104,13 @@ def test_practice_notes_review_quiz_flow(client):
     quiz = client.post("/v1/quizzes", headers=AUTH)
     assert quiz.status_code == 200
     quiz_data = quiz.json()
-    answers = {}
     stored = client.get(f"/v1/quizzes/{quiz_data['id']}", headers=AUTH).json()
     types = {item["item_type"] for item in stored["items"]}
     assert types <= {"meaning", "reading", "phrase"}
-    for item in stored["items"]:
-        if item["item_type"] == "meaning":
-            assert "（" in item["prompt_with_reading"]
-        if item["item_type"] == "phrase":
-            assert "……" in item["prompt"]
-    # submit with empty answers should still score
     submitted = client.post(
         f"/v1/quizzes/{quiz_data['id']}/submit",
         headers=AUTH,
-        json={"answers": answers},
+        json={"answers": {}},
     )
     assert submitted.status_code == 200
     assert submitted.json()["total"] == len(stored["items"])

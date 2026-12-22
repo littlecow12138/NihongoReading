@@ -28,7 +28,12 @@ def row_to_note(row: sqlite3.Row) -> dict:
     }
 
 
-def upsert_notes(conn: sqlite3.Connection, drafts: list[NoteDraft], source: str) -> list[dict]:
+def upsert_notes(
+    conn: sqlite3.Connection,
+    drafts: list[NoteDraft],
+    source: str,
+    mark_miss: bool = True,
+) -> list[dict]:
     saved: list[dict] = []
     for draft in drafts:
         jp = draft.jp.strip()
@@ -42,17 +47,23 @@ def upsert_notes(conn: sqlite3.Connection, drafts: list[NoteDraft], source: str)
             reading = draft.reading.strip() or existing["reading"]
             if reading == jp and existing["reading"] and existing["reading"] != jp:
                 reading = existing["reading"]
-            conn.execute(
-                "UPDATE notes SET lapses = lapses + 1, due = ?, meaning = ?, reading = ?, example = COALESCE(?, example) WHERE id = ?",
-                (today(), draft.meaning, reading, draft.example, existing["id"]),
-            )
+            if mark_miss:
+                conn.execute(
+                    "UPDATE notes SET lapses = lapses + 1, due = ?, meaning = ?, reading = ?, example = COALESCE(?, example), source = COALESCE(?, source) WHERE id = ?",
+                    (today(), draft.meaning, reading, draft.example, source, existing["id"]),
+                )
+            else:
+                conn.execute(
+                    "UPDATE notes SET meaning = ?, reading = ?, example = COALESCE(?, example), source = COALESCE(source, ?) WHERE id = ?",
+                    (draft.meaning, reading, draft.example, source, existing["id"]),
+                )
             row = conn.execute("SELECT * FROM notes WHERE id = ?", (existing["id"],)).fetchone()
         else:
             note_id = f"{draft.kind[0]}-{uuid.uuid4().hex[:8]}"
             conn.execute(
                 """
                 INSERT INTO notes (id, kind, jp, reading, meaning, example, source, added_at, ease, interval_days, due, lapses, reviewed_ok)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 2.5, 0, ?, 0, 0)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 2.5, 0, ?, ?, 0)
                 """,
                 (
                     note_id,
@@ -64,6 +75,7 @@ def upsert_notes(conn: sqlite3.Connection, drafts: list[NoteDraft], source: str)
                     source,
                     today(),
                     today(),
+                    0,
                 ),
             )
             row = conn.execute("SELECT * FROM notes WHERE id = ?", (note_id,)).fetchone()

@@ -39,6 +39,12 @@ class NoteDraft(BaseModel):
     example: str | None = None
 
 
+class NoteSyncIn(BaseModel):
+    source: str = "Cursor 练习"
+    mark_miss: bool = True
+    notes: list[NoteDraft]
+
+
 class GradeResult(BaseModel):
     score: int = Field(ge=0, le=100)
     summary: str
@@ -94,5 +100,3 @@ class QuizSubmitIn(BaseModel):
 class HomeOut(BaseModel):
     due_count: int
     notes_count: int
-    set_number: int
-    current_passage: PassageOut | None = None

@@ -20,7 +20,7 @@ def _choices(correct: str, pool: list[str]) -> list[str]:
 def create_quiz(conn: sqlite3.Connection) -> dict:
     notes = [row_to_note(row) for row in conn.execute("SELECT * FROM notes").fetchall()]
     if len(notes) < 1:
-        raise ValueError("还没有笔记，先完成一组练习")
+        raise ValueError("还没有笔记，先在 Cursor 里完成一组练习")
     ranked = sorted(notes, key=lambda item: (-item["lapses"], item["due"]))
     picked = ranked[:8]
     meanings = [item["meaning"] for item in notes]

@@ -20,7 +20,7 @@ struct ReviewView: View {
 
             if items.isEmpty {
                 CardBlock {
-                    Text("今天没有到期生词。先去做一组练习，笔记会自动进来。")
+                    Text("今天没有到期生词。在 Cursor 里练完一组后，新笔记会出现在这里。")
                         .foregroundStyle(Theme.ink)
                 }
             } else if index < items.count {

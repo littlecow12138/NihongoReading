@@ -44,22 +44,22 @@ struct TodayView: View {
                 }
 
                 CardBlock {
-                    Text("今日练习").font(.system(size: 13)).foregroundStyle(Theme.muted)
-                    Text(home?.currentPassage?.scene ?? "下一组短文")
+                    Text("笔记").font(.system(size: 13)).foregroundStyle(Theme.muted)
+                    Text("已积累 \(home?.notesCount ?? 0) 条")
                         .font(.system(size: 18, weight: .bold))
                         .foregroundStyle(Theme.ink)
-                    Text("第 \(home?.setNumber ?? 1) 组。先读短文，再写中文翻译。短文下不给词义。")
+                    Text("短文练习和批改在 Cursor 里完成。这里只收整理好的生词、语法和搭配。")
                         .font(.system(size: 13))
                         .foregroundStyle(Theme.muted)
-                    AppButton(title: "开始练习") { tab = .practice }
+                    AppButton(title: "查看笔记", kind: .secondary) { tab = .notes }
                 }
 
                 CardBlock {
                     Text("阶段测验").font(.system(size: 13)).foregroundStyle(Theme.muted)
-                    Text("笔记已积累 \(home?.notesCount ?? 0) 条")
+                    Text("从已有笔记出题")
                         .font(.system(size: 18, weight: .bold))
                         .foregroundStyle(Theme.ink)
-                    Text("从到期和易错条目出题，检查生词、读音和固定搭配。")
+                    Text("检查生词、读音和固定搭配。测验不调用模型。")
                         .font(.system(size: 13))
                         .foregroundStyle(Theme.muted)
                     AppButton(title: "开始测验", kind: .secondary) { tab = .quiz }

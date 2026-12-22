@@ -2,7 +2,6 @@ import SwiftUI
 
 enum TabItem: String, CaseIterable {
     case today = "今日"
-    case practice = "练习"
     case notes = "笔记"
     case quiz = "测验"
 }
@@ -18,8 +17,6 @@ struct RootView: View {
                     switch tab {
                     case .today:
                         TodayView(path: $path, tab: $tab)
-                    case .practice:
-                        PracticeView(path: $path)
                     case .notes:
                         NotesView(path: $path)
                     case .quiz:
@@ -38,8 +35,6 @@ struct RootView: View {
                     ReviewView()
                 case .note(let item):
                     NoteDetailView(note: item)
-                case .result(let result):
-                    ResultView(result: result, path: $path, tab: $tab)
                 }
             }
         }
@@ -75,10 +70,4 @@ enum Route: Hashable {
     case settings
     case review
     case note(NoteItem)
-    case result(AttemptResult)
-}
-
-extension AttemptResult: Hashable {
-    static func == (lhs: AttemptResult, rhs: AttemptResult) -> Bool { lhs.id == rhs.id }
-    func hash(into hasher: inout Hasher) { hasher.combine(id) }
 }

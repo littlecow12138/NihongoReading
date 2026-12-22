@@ -20,25 +20,6 @@ final class APIClient {
         try await get("/v1/home")
     }
 
-    func nextPassage() async throws -> Passage {
-        try await post("/v1/passages/next", body: Optional<String>.none)
-    }
-
-    func submitAttempt(passageId: String, translation: String, marked: [String], clientId: String) async throws -> AttemptResult {
-        struct Body: Encodable {
-            let passage_id: String
-            let translation: String
-            let marked_words: [String]
-            let client_attempt_id: String
-        }
-        return try await post("/v1/attempts", body: Body(
-            passage_id: passageId,
-            translation: translation,
-            marked_words: marked,
-            client_attempt_id: clientId
-        ))
-    }
-
     func notes(kind: String?, query: String?) async throws -> [NoteItem] {
         var items: [URLQueryItem] = []
         if let kind, kind != "all" { items.append(URLQueryItem(name: "kind", value: kind)) }

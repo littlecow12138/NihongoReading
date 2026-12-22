@@ -24,14 +24,10 @@ struct Passage: Codable, Identifiable {
 struct HomePayload: Codable {
     let dueCount: Int
     let notesCount: Int
-    let setNumber: Int
-    let currentPassage: Passage?
 
     enum CodingKeys: String, CodingKey {
         case dueCount = "due_count"
         case notesCount = "notes_count"
-        case setNumber = "set_number"
-        case currentPassage = "current_passage"
     }
 }
 
