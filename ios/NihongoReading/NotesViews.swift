@@ -1,0 +1,111 @@
+import SwiftUI
+
+struct NotesView: View {
+    @Binding var path: NavigationPath
+    @EnvironmentObject private var settings: AppSettings
+    @State private var filter = "all"
+    @State private var query = ""
+    @State private var notes: [NoteItem] = []
+    @State private var errorText: String?
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("笔记")
+                    .font(.system(size: 28, weight: .bold))
+                    .foregroundStyle(Theme.ink)
+
+                HStack {
+                    ForEach([("all", "全部"), ("word", "生词"), ("grammar", "语法"), ("phrase", "搭配")], id: \.0) { item in
+                        Button(item.1) {
+                            filter = item.0
+                            Task { await load() }
+                        }
+                        .font(.system(size: 13, weight: .semibold))
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: 32)
+                        .foregroundStyle(filter == item.0 ? Theme.shuInk : Theme.ink)
+                        .background(filter == item.0 ? Theme.ai : Theme.card)
+                        .overlay(Capsule().stroke(filter == item.0 ? Theme.ai : Theme.line, lineWidth: 1.5))
+                        .clipShape(Capsule())
+                    }
+                }
+
+                TextField("冷たい", text: $query)
+                    .foregroundStyle(Theme.ink)
+                    .padding(10)
+                    .background(Theme.card)
+                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.line, lineWidth: 1.5))
+                    .onSubmit { Task { await load() } }
+
+                ForEach(notes) { note in
+                    Button {
+                        path.append(Route.note(note))
+                    } label: {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(note.jp).font(.system(size: 16, weight: .bold)).foregroundStyle(Theme.ink)
+                                Text(settings.showReadings ? "\(note.reading) · \(note.meaning)" : note.meaning)
+                                    .font(.system(size: 12))
+                                    .foregroundStyle(Theme.muted)
+                            }
+                            Spacer()
+                            Text(note.due).font(.system(size: 12)).foregroundStyle(Theme.shu)
+                        }
+                        .padding(.vertical, 10)
+                    }
+                    .buttonStyle(.plain)
+                    Divider().background(Theme.line)
+                }
+
+                if let errorText {
+                    Text(errorText).foregroundStyle(Theme.shu).font(.system(size: 13))
+                }
+            }
+            .padding(16)
+        }
+        .task { await load() }
+    }
+
+    private func load() async {
+        do {
+            notes = try await APIClient.shared.notes(kind: filter, query: query)
+            errorText = nil
+        } catch {
+            errorText = error.localizedDescription
+        }
+    }
+}
+
+struct NoteDetailView: View {
+    let note: NoteItem
+    @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var settings: AppSettings
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            BackButton { dismiss() }
+            CardBlock {
+                Text(note.kindLabel).font(.system(size: 12)).foregroundStyle(Theme.ai)
+                Text(note.jp).font(.system(size: 28, weight: .bold)).foregroundStyle(Theme.ink)
+                if settings.showReadings {
+                    Text(note.reading).foregroundStyle(Theme.ai)
+                }
+                Text(note.meaning).foregroundStyle(Theme.ink)
+                if let example = note.example {
+                    Text("原句：\(example)").font(.system(size: 13)).foregroundStyle(Theme.muted)
+                }
+                if let source = note.source {
+                    Text("出处：\(source)").font(.system(size: 13)).foregroundStyle(Theme.muted)
+                }
+                Text("下次复习：\(note.due) · 答错 \(note.lapses) 次")
+                    .font(.system(size: 13))
+                    .foregroundStyle(Theme.muted)
+            }
+            Spacer()
+        }
+        .padding(16)
+        .background(Theme.washi.ignoresSafeArea())
+        .navigationBarBackButtonHidden(true)
+    }
+}
