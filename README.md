@@ -42,7 +42,7 @@ NIHONGO_APP_TOKEN=你的APP_TOKEN python3 server/scripts/sync_notes.py notes.jso
 1. 用 Xcode 打开 `ios/NihongoReading.xcodeproj`。
 2. `ios/NihongoReading/AppConfig.swift` 已写入服务器地址和访问令牌。
 3. 选自己的开发团队，安装到 iPhone。
-4. 上传 App Store Connect 前，确认 `Assets.xcassets` 里的 `AppIcon` 已包含 1024 和各尺寸图标，然后重新 Archive。当前构建号是 `2`。
+4. 上传 App Store Connect 前，确认 `Assets.xcassets` 里的 `AppIcon` 已显示 1024 图标，然后重新 Archive。当前构建号是 `3`。请使用分支 `cursor/deploy-nihongo-backend-8492`，不要用 `main` 或旧的 `cursor/nihongo-ios-app-46c3`。
 
 App 只有今日、笔记、测验。设置页只保留「标注日文读音」。
 
