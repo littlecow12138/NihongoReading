@@ -5,7 +5,6 @@ struct QuizView: View {
     @State private var quiz: QuizPayload?
     @State private var index = 0
     @State private var answers: [String: String] = [:]
-    @State private var typed = ""
     @State private var result: QuizSubmitResult?
     @State private var errorText: String?
     @State private var loading = false
@@ -41,10 +40,10 @@ struct QuizView: View {
                     Text("共 \(quiz.items.count) 题 · 来自笔记")
                         .font(.system(size: 13))
                         .foregroundStyle(Theme.muted)
-                    CardBlock {
-                        Text(settings.showReadings ? item.promptWithReading : item.prompt)
-                            .foregroundStyle(Theme.ink)
-                        if let choices = item.choices {
+                    if let choices = item.choices {
+                        CardBlock {
+                            Text(settings.showReadings ? item.promptWithReading : item.prompt)
+                                .foregroundStyle(Theme.ink)
                             ForEach(choices, id: \.self) { choice in
                                 AppButton(
                                     title: choice,
@@ -53,22 +52,19 @@ struct QuizView: View {
                                     answers[item.id] = choice
                                 }
                             }
-                        } else {
-                            TextField("写出答案", text: $typed)
-                                .foregroundStyle(Theme.ink)
-                                .padding(10)
-                                .background(Theme.card)
-                                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.line, lineWidth: 1.5))
                         }
-                    }
-                    AppButton(title: index == quiz.items.count - 1 ? "提交答案" : "下一题") {
-                        if item.choices == nil { answers[item.id] = typed }
-                        typed = ""
-                        if index == quiz.items.count - 1 {
-                            Task { await submit() }
-                        } else {
-                            index += 1
+                        AppButton(title: index == quiz.items.count - 1 ? "提交答案" : "下一题") {
+                            advance(from: item, typed: nil)
                         }
+                    } else {
+                        QuizTypedQuestion(
+                            item: item,
+                            showReadings: settings.showReadings,
+                            isLast: index == quiz.items.count - 1
+                        ) { typed in
+                            advance(from: item, typed: typed)
+                        }
+                        .id(item.id)
                     }
                 } else if loading {
                     Text("正在出题…").foregroundStyle(Theme.muted)
@@ -82,6 +78,18 @@ struct QuizView: View {
                 }
             }
             .padding(16)
+        }
+        .scrollDismissesKeyboard(.interactively)
+    }
+
+    private func advance(from item: QuizItem, typed: String?) {
+        if let typed {
+            answers[item.id] = typed
+        }
+        if let quiz, index == quiz.items.count - 1 {
+            Task { await submit() }
+        } else {
+            index += 1
         }
     }
 
@@ -104,6 +112,36 @@ struct QuizView: View {
             result = try await APIClient.shared.submitQuiz(id: quiz.id, answers: answers)
         } catch {
             errorText = error.localizedDescription
+        }
+    }
+}
+
+private struct QuizTypedQuestion: View {
+    let item: QuizItem
+    let showReadings: Bool
+    let isLast: Bool
+    let onAdvance: (String) -> Void
+
+    @State private var typed = ""
+    @FocusState private var answerFocused: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            CardBlock {
+                Text(showReadings ? item.promptWithReading : item.prompt)
+                    .foregroundStyle(Theme.ink)
+                TextField("写出答案", text: $typed)
+                    .focused($answerFocused)
+                    .foregroundStyle(Theme.ink)
+                    .padding(10)
+                    .background(Theme.card)
+                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Theme.line, lineWidth: 1.5))
+                    .onSubmit { answerFocused = false }
+            }
+            AppButton(title: isLast ? "提交答案" : "下一题") {
+                answerFocused = false
+                onAdvance(typed)
+            }
         }
     }
 }
