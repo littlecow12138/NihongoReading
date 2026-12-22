@@ -49,14 +49,17 @@ struct RootView: View {
             }
             .background(Theme.washi.ignoresSafeArea())
             .navigationDestination(for: Route.self) { route in
-                switch route {
-                case .settings:
-                    SettingsView()
-                case .review:
-                    ReviewView()
-                case .note(let item):
-                    NoteDetailView(note: item)
+                Group {
+                    switch route {
+                    case .settings:
+                        SettingsView()
+                    case .review:
+                        ReviewView()
+                    case .note(let item):
+                        NoteDetailView(note: item)
+                    }
                 }
+                .enableInteractivePopGesture()
             }
             .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
                 setKeyboardVisible(true)
