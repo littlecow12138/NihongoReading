@@ -25,10 +25,10 @@ struct ReviewView: View {
                 }
             } else if index < items.count {
                 let item = items[index]
-                CardBlock {
-                    Button {
-                        flipped = true
-                    } label: {
+                Button {
+                    flipped = true
+                } label: {
+                    CardBlock {
                         VStack(spacing: 8) {
                             if flipped {
                                 Text(item.meaning)
@@ -50,9 +50,12 @@ struct ReviewView: View {
                         }
                         .foregroundStyle(Theme.ink)
                         .frame(maxWidth: .infinity, minHeight: 240)
+                        .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .contentShape(RoundedRectangle(cornerRadius: 18))
                 }
+                .buttonStyle(.plain)
+                .accessibilityLabel(flipped ? "卡片背面" : "点卡片翻面")
 
                 if flipped {
                     HStack(spacing: 8) {
