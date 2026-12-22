@@ -3,6 +3,7 @@ import SwiftUI
 struct ReviewView: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var library: LibraryStore
     @State private var items: [NoteItem] = []
     @State private var index = 0
     @State private var flipped = false
@@ -81,6 +82,7 @@ struct ReviewView: View {
         .background(Theme.washi.ignoresSafeArea())
         .navigationBarBackButtonHidden(true)
         .task { await load() }
+        .onDisappear { library.invalidate() }
     }
 
     private func load() async {

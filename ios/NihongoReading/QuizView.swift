@@ -2,6 +2,7 @@ import SwiftUI
 
 struct QuizView: View {
     @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var library: LibraryStore
     @State private var quiz: QuizPayload?
     @State private var index = 0
     @State private var answers: [String: String] = [:]
@@ -110,6 +111,7 @@ struct QuizView: View {
         guard let quiz else { return }
         do {
             result = try await APIClient.shared.submitQuiz(id: quiz.id, answers: answers)
+            library.invalidate()
         } catch {
             errorText = error.localizedDescription
         }
