@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 
 os.environ["APP_TOKEN"] = "test-token"
 os.environ["DATABASE_PATH"] = str(Path("/tmp/nihongo-test.db"))
+os.environ["MOCK_TTS"] = "1"
 
 from app.config import settings
 from app.db import init_db
@@ -114,3 +115,64 @@ def test_sync_notes_review_quiz_flow(client):
     )
     assert submitted.status_code == 200
     assert submitted.json()["total"] == len(stored["items"])
+
+
+def test_note_audio_sync_and_playback(client):
+    import base64
+
+    payload = {
+        "kind": "word",
+        "jp": "切符",
+        "reading": "きっぷ",
+        "meaning": "车票",
+        "example": "切符を一枚ください。",
+        "audio_base64": base64.b64encode(b"ID3CUSTOMAUDIO").decode(),
+        "audio_mime": "audio/mpeg",
+    }
+    synced = client.post(
+        "/v1/notes/sync",
+        headers=AUTH,
+        json={"source": "第2组 · 车站", "mark_miss": True, "notes": [payload]},
+    )
+    assert synced.status_code == 200
+    saved = synced.json()["saved"][0]
+    assert saved["has_audio"] is True
+    assert saved["audio_mime"] == "audio/mpeg"
+
+    audio = client.get(f"/v1/notes/{saved['id']}/audio", headers=AUTH)
+    assert audio.status_code == 200
+    assert audio.content == b"ID3CUSTOMAUDIO"
+    assert audio.headers["content-type"].startswith("audio/")
+
+    generated = client.post(
+        "/v1/notes/sync",
+        headers=AUTH,
+        json={
+            "source": "第2组 · 车站",
+            "mark_miss": False,
+            "notes": [{"kind": "grammar", "jp": "をください", "reading": "をください", "meaning": "请给我"}],
+        },
+    )
+    grammar = generated.json()["saved"][0]
+    spoken = client.get(f"/v1/notes/{grammar['id']}/audio", headers=AUTH)
+    assert spoken.status_code == 200
+    assert spoken.content.startswith(b"ID3MOCKTTS")
+
+    bad = client.post(
+        "/v1/notes/sync",
+        headers=AUTH,
+        json={
+            "source": "第2组 · 车站",
+            "mark_miss": False,
+            "notes": [
+                {
+                    "kind": "phrase",
+                    "jp": "切符をください",
+                    "reading": "きっぷをください",
+                    "meaning": "请给我车票",
+                    "audio_base64": "not-valid-base64",
+                }
+            ],
+        },
+    )
+    assert bad.status_code == 400

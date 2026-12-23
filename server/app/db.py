@@ -44,6 +44,7 @@ CREATE TABLE IF NOT EXISTS notes (
   due TEXT NOT NULL,
   lapses INTEGER NOT NULL DEFAULT 0,
   reviewed_ok INTEGER NOT NULL DEFAULT 0,
+  audio_mime TEXT,
   UNIQUE(kind, jp)
 );
 
@@ -102,3 +103,6 @@ def get_db():
 def init_db() -> None:
     with get_db() as conn:
         conn.executescript(SCHEMA)
+        columns = {row["name"] for row in conn.execute("PRAGMA table_info(notes)").fetchall()}
+        if "audio_mime" not in columns:
+            conn.execute("ALTER TABLE notes ADD COLUMN audio_mime TEXT")

@@ -90,6 +90,28 @@ struct CardBlock<Content: View>: View {
     }
 }
 
+struct PlayAudioButton: View {
+    let noteId: String
+    var fallbackText: String
+    @ObservedObject private var player = NoteAudioPlayer.shared
+
+    var body: some View {
+        Button {
+            Task { await player.play(noteId: noteId, fallbackText: fallbackText) }
+        } label: {
+            Image(systemName: player.playingId == noteId ? "speaker.wave.2.fill" : "speaker.wave.2")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(Theme.ai)
+                .frame(width: 36, height: 36)
+                .background(Theme.card)
+                .overlay(Circle().stroke(Theme.line, lineWidth: 1.5))
+                .clipShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("播放读音")
+    }
+}
+
 struct BackButton: View {
     let action: () -> Void
 

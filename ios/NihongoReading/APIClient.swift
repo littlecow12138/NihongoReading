@@ -31,6 +31,22 @@ final class APIClient {
         try await get("/v1/reviews/today")
     }
 
+    func noteAudio(id: String) async throws -> Data {
+        var request = URLRequest(url: AppConfig.baseURL.appending(path: "/v1/notes/\(id)/audio"))
+        request.httpMethod = "GET"
+        request.setValue("Bearer \(AppConfig.accessToken)", forHTTPHeaderField: "Authorization")
+        request.timeoutInterval = 20
+        let (data, response) = try await URLSession.shared.data(for: request)
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        if status >= 400 {
+            if let payload = try? decoder.decode(APIErrorPayload.self, from: data) {
+                throw APIError.message(payload.detail)
+            }
+            throw APIError.message("读音播放失败，请稍后重试")
+        }
+        return data
+    }
+
     func rateReview(id: String, rating: String) async throws -> NoteItem {
         struct Body: Encodable { let rating: String }
         return try await post("/v1/reviews/\(id)", body: Body(rating: rating))

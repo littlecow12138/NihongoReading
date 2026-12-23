@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi.responses import FileResponse
 
+from app.audio import audio_file, ensure_note_audio, mime_for
 from app.auth import require_token
 from app.db import get_db, init_db
 from app.notes import get_note, list_notes, upsert_notes
@@ -35,7 +37,10 @@ def notes_sync(payload: NoteSyncIn) -> dict:
     if not payload.notes:
         raise HTTPException(status_code=400, detail="没有可写入的笔记")
     with get_db() as conn:
-        saved = upsert_notes(conn, payload.notes, payload.source, mark_miss=payload.mark_miss)
+        try:
+            saved = upsert_notes(conn, payload.notes, payload.source, mark_miss=payload.mark_miss)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
         return {"saved": saved, "count": len(saved)}
 
 
@@ -52,6 +57,19 @@ def note_detail(note_id: str) -> dict:
         if not note:
             raise HTTPException(status_code=404, detail="找不到这条笔记")
         return note
+
+
+@app.get("/v1/notes/{note_id}/audio", dependencies=[Depends(require_token)])
+def note_audio(note_id: str):
+    with get_db() as conn:
+        note = get_note(conn, note_id)
+        if not note:
+            raise HTTPException(status_code=404, detail="找不到这条笔记")
+        mime = ensure_note_audio(conn, note_id, note["reading"], note["jp"], None, note.get("audio_mime"))
+        path = audio_file(note_id, mime)
+        if not path:
+            raise HTTPException(status_code=404, detail="这条笔记还没有读音音频")
+        return FileResponse(path, media_type=mime_for(path, mime), filename=path.name)
 
 
 @app.get("/v1/reviews/today", dependencies=[Depends(require_token)])

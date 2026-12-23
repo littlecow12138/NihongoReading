@@ -8,6 +8,7 @@ struct ReviewView: View {
     @State private var index = 0
     @State private var flipped = false
     @State private var errorText: String?
+    @ObservedObject private var player = NoteAudioPlayer.shared
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -58,6 +59,11 @@ struct ReviewView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(flipped ? "卡片背面" : "点卡片翻面")
 
+                HStack {
+                    Spacer()
+                    PlayAudioButton(noteId: item.id, fallbackText: item.reading.isEmpty ? item.jp : item.reading)
+                }
+
                 if flipped {
                     HStack(spacing: 8) {
                         AppButton(title: "忘了", kind: .forgot) { Task { await rate("forgot") } }
@@ -75,6 +81,9 @@ struct ReviewView: View {
 
             if let errorText {
                 Text(errorText).foregroundStyle(Theme.shu).font(.system(size: 13))
+            }
+            if let audioError = player.errorText {
+                Text(audioError).foregroundStyle(Theme.shu).font(.system(size: 13))
             }
             Spacer()
         }

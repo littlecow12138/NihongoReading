@@ -37,6 +37,8 @@ class NoteDraft(BaseModel):
     reading: str
     meaning: str
     example: str | None = None
+    audio_base64: str | None = None
+    audio_mime: str | None = None
 
 
 class NoteSyncIn(BaseModel):

@@ -65,11 +65,33 @@ struct NoteItem: Codable, Identifiable, Hashable {
     let intervalDays: Int
     let due: String
     let lapses: Int
+    let hasAudio: Bool
+    let audioMime: String?
 
     enum CodingKeys: String, CodingKey {
         case id, kind, jp, reading, meaning, example, source, ease, due, lapses
         case addedAt = "added_at"
         case intervalDays = "interval_days"
+        case hasAudio = "has_audio"
+        case audioMime = "audio_mime"
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(String.self, forKey: .id)
+        kind = try container.decode(String.self, forKey: .kind)
+        jp = try container.decode(String.self, forKey: .jp)
+        reading = try container.decode(String.self, forKey: .reading)
+        meaning = try container.decode(String.self, forKey: .meaning)
+        example = try container.decodeIfPresent(String.self, forKey: .example)
+        source = try container.decodeIfPresent(String.self, forKey: .source)
+        addedAt = try container.decode(String.self, forKey: .addedAt)
+        ease = try container.decode(Double.self, forKey: .ease)
+        intervalDays = try container.decode(Int.self, forKey: .intervalDays)
+        due = try container.decode(String.self, forKey: .due)
+        lapses = try container.decode(Int.self, forKey: .lapses)
+        hasAudio = try container.decodeIfPresent(Bool.self, forKey: .hasAudio) ?? true
+        audioMime = try container.decodeIfPresent(String.self, forKey: .audioMime)
     }
 
     var kindLabel: String {

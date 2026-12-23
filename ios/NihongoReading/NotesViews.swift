@@ -45,22 +45,25 @@ struct NotesView: View {
                     }
 
                 ForEach(notes) { note in
-                    Button {
-                        path.append(Route.note(note))
-                    } label: {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(note.jp).font(.system(size: 16, weight: .bold)).foregroundStyle(Theme.ink)
-                                Text(settings.showReadings ? "\(note.reading) · \(note.meaning)" : note.meaning)
-                                    .font(.system(size: 12))
-                                    .foregroundStyle(Theme.muted)
+                    HStack {
+                        Button {
+                            path.append(Route.note(note))
+                        } label: {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(note.jp).font(.system(size: 16, weight: .bold)).foregroundStyle(Theme.ink)
+                                    Text(settings.showReadings ? "\(note.reading) · \(note.meaning)" : note.meaning)
+                                        .font(.system(size: 12))
+                                        .foregroundStyle(Theme.muted)
+                                }
+                                Spacer()
+                                Text(note.due).font(.system(size: 12)).foregroundStyle(Theme.shu)
                             }
-                            Spacer()
-                            Text(note.due).font(.system(size: 12)).foregroundStyle(Theme.shu)
+                            .padding(.vertical, 10)
                         }
-                        .padding(.vertical, 10)
+                        .buttonStyle(.plain)
+                        PlayAudioButton(noteId: note.id, fallbackText: note.reading.isEmpty ? note.jp : note.reading)
                     }
-                    .buttonStyle(.plain)
                     Divider().background(Theme.line)
                 }
 
@@ -104,10 +107,15 @@ struct NoteDetailView: View {
     let note: NoteItem
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var settings: AppSettings
+    @ObservedObject private var player = NoteAudioPlayer.shared
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            BackButton { dismiss() }
+            HStack {
+                BackButton { dismiss() }
+                Spacer()
+                PlayAudioButton(noteId: note.id, fallbackText: note.reading.isEmpty ? note.jp : note.reading)
+            }
             CardBlock {
                 Text(note.kindLabel).font(.system(size: 12)).foregroundStyle(Theme.ai)
                 Text(note.jp).font(.system(size: 28, weight: .bold)).foregroundStyle(Theme.ink)
@@ -124,6 +132,9 @@ struct NoteDetailView: View {
                 Text("下次复习：\(note.due) · 答错 \(note.lapses) 次")
                     .font(.system(size: 13))
                     .foregroundStyle(Theme.muted)
+            }
+            if let audioError = player.errorText {
+                Text(audioError).foregroundStyle(Theme.shu).font(.system(size: 13))
             }
             Spacer()
         }

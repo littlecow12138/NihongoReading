@@ -4,6 +4,7 @@ import sqlite3
 import uuid
 from datetime import date
 
+from app.audio import audio_file, ensure_note_audio
 from app.schemas import NoteDraft
 
 
@@ -25,6 +26,8 @@ def row_to_note(row: sqlite3.Row) -> dict:
         "interval_days": row["interval_days"],
         "due": row["due"],
         "lapses": row["lapses"],
+        "has_audio": bool(row["audio_mime"] if "audio_mime" in row.keys() else None) or audio_file(row["id"]) is not None,
+        "audio_mime": row["audio_mime"] if "audio_mime" in row.keys() else None,
     }
 
 
@@ -57,6 +60,15 @@ def upsert_notes(
                     "UPDATE notes SET meaning = ?, reading = ?, example = COALESCE(?, example), source = COALESCE(source, ?) WHERE id = ?",
                     (draft.meaning, reading, draft.example, source, existing["id"]),
                 )
+            ensure_note_audio(
+                conn,
+                existing["id"],
+                reading,
+                jp,
+                draft.audio_base64,
+                draft.audio_mime,
+                synthesize=False,
+            )
             row = conn.execute("SELECT * FROM notes WHERE id = ?", (existing["id"],)).fetchone()
         else:
             note_id = f"{draft.kind[0]}-{uuid.uuid4().hex[:8]}"
@@ -77,6 +89,15 @@ def upsert_notes(
                     today(),
                     0,
                 ),
+            )
+            ensure_note_audio(
+                conn,
+                note_id,
+                draft.reading.strip() or jp,
+                jp,
+                draft.audio_base64,
+                draft.audio_mime,
+                synthesize=False,
             )
             row = conn.execute("SELECT * FROM notes WHERE id = ?", (note_id,)).fetchone()
         saved.append(row_to_note(row))
