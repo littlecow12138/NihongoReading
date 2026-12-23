@@ -76,6 +76,9 @@ def create_quiz(conn: sqlite3.Connection) -> dict:
                 "prompt": prompt,
                 "prompt_with_reading": prompt_r,
                 "choices": choices,
+                "note_id": note["id"],
+                "jp": note["jp"],
+                "reading": note["reading"],
             }
         )
     return {"id": quiz_id, "items": items}
@@ -87,6 +90,11 @@ def get_quiz(conn: sqlite3.Connection, quiz_id: str) -> dict | None:
         return None
     items = []
     for row in conn.execute("SELECT * FROM quiz_items WHERE quiz_id = ?", (quiz_id,)).fetchall():
+        note = None
+        if row["note_id"]:
+            note_row = conn.execute("SELECT jp, reading FROM notes WHERE id = ?", (row["note_id"],)).fetchone()
+            if note_row:
+                note = note_row
         items.append(
             {
                 "id": row["id"],
@@ -94,6 +102,9 @@ def get_quiz(conn: sqlite3.Connection, quiz_id: str) -> dict | None:
                 "prompt": row["prompt"],
                 "prompt_with_reading": row["prompt_with_reading"],
                 "choices": json.loads(row["choices_json"]) if row["choices_json"] else None,
+                "note_id": row["note_id"],
+                "jp": note["jp"] if note else None,
+                "reading": note["reading"] if note else None,
             }
         )
     return {"id": quiz_id, "items": items}

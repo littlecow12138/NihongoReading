@@ -108,6 +108,12 @@ def test_sync_notes_review_quiz_flow(client):
     stored = client.get(f"/v1/quizzes/{quiz_data['id']}", headers=AUTH).json()
     types = {item["item_type"] for item in stored["items"]}
     assert types <= {"meaning", "reading", "phrase"}
+    assert all(item.get("note_id") for item in stored["items"])
+    meaning_items = [item for item in stored["items"] if item["item_type"] == "meaning"]
+    if meaning_items:
+        assert meaning_items[0]["jp"]
+        audio = client.get(f"/v1/notes/{meaning_items[0]['note_id']}/audio", headers=AUTH)
+        assert audio.status_code == 200
     submitted = client.post(
         f"/v1/quizzes/{quiz_data['id']}/submit",
         headers=AUTH,
