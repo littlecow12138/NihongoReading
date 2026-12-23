@@ -27,9 +27,7 @@ struct ReviewView: View {
                 }
             } else if index < items.count {
                 let item = items[index]
-                Button {
-                    flipped = true
-                } label: {
+                ZStack(alignment: .topTrailing) {
                     CardBlock {
                         VStack(spacing: 8) {
                             if flipped {
@@ -52,16 +50,20 @@ struct ReviewView: View {
                         }
                         .foregroundStyle(Theme.ink)
                         .frame(maxWidth: .infinity, minHeight: 240)
-                        .contentShape(Rectangle())
+                        .padding(.top, 28)
                     }
                     .contentShape(RoundedRectangle(cornerRadius: 18))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(flipped ? "卡片背面" : "点卡片翻面")
+                    .onTapGesture {
+                        flipped = true
+                    }
+                    .accessibilityLabel(flipped ? "卡片背面" : "点卡片翻面")
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityAction {
+                        flipped = true
+                    }
 
-                HStack {
-                    Spacer()
-                    PlayAudioButton(noteId: item.id, fallbackText: item.reading.isEmpty ? item.jp : item.reading)
+                    PlayAudioButton(noteId: item.id, fallbackText: item.spokenText)
+                        .padding(10)
                 }
 
                 if flipped {

@@ -45,26 +45,26 @@ struct NotesView: View {
                     }
 
                 ForEach(notes) { note in
-                    HStack {
-                        Button {
-                            path.append(Route.note(note))
-                        } label: {
-                            HStack {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(note.jp).font(.system(size: 16, weight: .bold)).foregroundStyle(Theme.ink)
-                                    Text(settings.showReadings ? "\(note.reading) · \(note.meaning)" : note.meaning)
-                                        .font(.system(size: 12))
-                                        .foregroundStyle(Theme.muted)
+                    CardBlock {
+                        HStack(alignment: .top, spacing: 8) {
+                            Button {
+                                path.append(Route.note(note))
+                            } label: {
+                                HStack {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(note.jp).font(.system(size: 16, weight: .bold)).foregroundStyle(Theme.ink)
+                                        Text(settings.showReadings ? "\(note.reading) · \(note.meaning)" : note.meaning)
+                                            .font(.system(size: 12))
+                                            .foregroundStyle(Theme.muted)
+                                    }
+                                    Spacer()
+                                    Text(note.due).font(.system(size: 12)).foregroundStyle(Theme.shu)
                                 }
-                                Spacer()
-                                Text(note.due).font(.system(size: 12)).foregroundStyle(Theme.shu)
                             }
-                            .padding(.vertical, 10)
+                            .buttonStyle(.plain)
+                            PlayAudioButton(noteId: note.id, fallbackText: note.spokenText)
                         }
-                        .buttonStyle(.plain)
-                        PlayAudioButton(noteId: note.id, fallbackText: note.reading.isEmpty ? note.jp : note.reading)
                     }
-                    Divider().background(Theme.line)
                 }
 
                 if let errorText {
@@ -114,10 +114,13 @@ struct NoteDetailView: View {
             HStack {
                 BackButton { dismiss() }
                 Spacer()
-                PlayAudioButton(noteId: note.id, fallbackText: note.reading.isEmpty ? note.jp : note.reading)
             }
             CardBlock {
-                Text(note.kindLabel).font(.system(size: 12)).foregroundStyle(Theme.ai)
+                HStack(alignment: .top) {
+                    Text(note.kindLabel).font(.system(size: 12)).foregroundStyle(Theme.ai)
+                    Spacer()
+                    PlayAudioButton(noteId: note.id, fallbackText: note.spokenText)
+                }
                 Text(note.jp).font(.system(size: 28, weight: .bold)).foregroundStyle(Theme.ink)
                 if settings.showReadings {
                     Text(note.reading).foregroundStyle(Theme.ai)

@@ -88,6 +88,9 @@ class QuizItemOut(BaseModel):
     prompt: str
     prompt_with_reading: str
     choices: list[str] | None = None
+    note_id: str | None = None
+    jp: str | None = None
+    reading: str | None = None
 
 
 class QuizOut(BaseModel):

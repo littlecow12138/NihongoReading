@@ -43,8 +43,14 @@ struct QuizView: View {
                         .foregroundStyle(Theme.muted)
                     if let choices = item.choices {
                         CardBlock {
-                            Text(settings.showReadings ? item.promptWithReading : item.prompt)
-                                .foregroundStyle(Theme.ink)
+                            HStack(alignment: .top, spacing: 8) {
+                                Text(settings.showReadings ? item.promptWithReading : item.prompt)
+                                    .foregroundStyle(Theme.ink)
+                                Spacer(minLength: 8)
+                                if item.showsJapanesePrompt {
+                                    PlayAudioButton(noteId: item.noteId, fallbackText: item.spokenText)
+                                }
+                            }
                             ForEach(choices, id: \.self) { choice in
                                 AppButton(
                                     title: choice,
@@ -130,8 +136,14 @@ private struct QuizTypedQuestion: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             CardBlock {
-                Text(showReadings ? item.promptWithReading : item.prompt)
-                    .foregroundStyle(Theme.ink)
+                HStack(alignment: .top, spacing: 8) {
+                    Text(showReadings ? item.promptWithReading : item.prompt)
+                        .foregroundStyle(Theme.ink)
+                    Spacer(minLength: 8)
+                    if item.showsJapanesePrompt {
+                        PlayAudioButton(noteId: item.noteId, fallbackText: item.spokenText)
+                    }
+                }
                 TextField("写出答案", text: $typed)
                     .focused($answerFocused)
                     .foregroundStyle(Theme.ink)

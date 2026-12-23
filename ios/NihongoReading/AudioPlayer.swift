@@ -16,24 +16,30 @@ final class NoteAudioPlayer: NSObject, ObservableObject, AVSpeechSynthesizerDele
         synthesizer.delegate = self
     }
 
-    func play(noteId: String, fallbackText: String) async {
+    func play(noteId: String?, fallbackText: String) async {
         errorText = nil
         synthesizer.stopSpeaking(at: .immediate)
         player?.stop()
-        do {
-            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
-            try AVAudioSession.sharedInstance().setActive(true)
-            let data = try await APIClient.shared.noteAudio(id: noteId)
-            player = try AVAudioPlayer(data: data)
-            player?.prepareToPlay()
-            playingId = noteId
-            player?.play()
-        } catch {
-            speakFallback(noteId: noteId, text: fallbackText)
+        let playbackId = noteId ?? fallbackText
+        if let noteId {
+            do {
+                try AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
+                try AVAudioSession.sharedInstance().setActive(true)
+                let data = try await APIClient.shared.noteAudio(id: noteId)
+                player = try AVAudioPlayer(data: data)
+                player?.prepareToPlay()
+                playingId = playbackId
+                player?.play()
+                return
+            } catch {
+                speakFallback(playbackId: playbackId, text: fallbackText)
+                return
+            }
         }
+        speakFallback(playbackId: playbackId, text: fallbackText)
     }
 
-    private func speakFallback(noteId: String, text: String) {
+    private func speakFallback(playbackId: String, text: String) {
         let spoken = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !spoken.isEmpty else {
             playingId = nil
@@ -43,7 +49,7 @@ final class NoteAudioPlayer: NSObject, ObservableObject, AVSpeechSynthesizerDele
         let utterance = AVSpeechUtterance(string: spoken)
         utterance.voice = AVSpeechSynthesisVoice(language: "ja-JP")
         utterance.rate = 0.45
-        playingId = noteId
+        playingId = playbackId
         synthesizer.speak(utterance)
     }
 

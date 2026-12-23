@@ -102,6 +102,10 @@ struct NoteItem: Codable, Identifiable, Hashable {
         default: return kind
         }
     }
+
+    var spokenText: String {
+        reading.isEmpty ? jp : reading
+    }
 }
 
 struct AttemptResult: Codable {
@@ -125,11 +129,26 @@ struct QuizItem: Codable, Identifiable {
     let prompt: String
     let promptWithReading: String
     let choices: [String]?
+    let noteId: String?
+    let reading: String?
+    let jp: String?
 
     enum CodingKeys: String, CodingKey {
-        case id, prompt, choices
+        case id, prompt, choices, reading, jp
         case itemType = "item_type"
         case promptWithReading = "prompt_with_reading"
+        case noteId = "note_id"
+    }
+
+    /// Meaning questions show the Japanese word, so hearing it does not give away the answer.
+    var showsJapanesePrompt: Bool {
+        itemType == "meaning"
+    }
+
+    var spokenText: String {
+        if let reading, !reading.isEmpty { return reading }
+        if let jp, !jp.isEmpty { return jp }
+        return prompt
     }
 }
 

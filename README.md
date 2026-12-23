@@ -49,14 +49,14 @@ NIHONGO_APP_TOKEN=你的APP_TOKEN python3 server/scripts/sync_notes.py notes.jso
 - `audio_base64`：音频文件的 Base64。可以不传；不传时 `sync_notes.py` 会尽量按 `reading` 生成日语读音后再上传。
 - `audio_mime`：可选，默认 `audio/mpeg`。也支持 `audio/mp4`、`audio/aac`、`audio/wav`。
 
-App 通过 `GET /v1/notes/{id}/audio` 拉取音频，复习页和笔记页都可以播放。若服务器上还没有文件，接口会再尝试生成；生成失败时 App 改用系统日语朗读。
+App 通过 `GET /v1/notes/{id}/audio` 拉取音频。笔记卡片、笔记详情、复习卡片正面，以及显示日文的测验题卡片上都有喇叭；点喇叭播放该条读音。若服务器上还没有文件，接口会再尝试生成；生成失败时 App 改用系统日语朗读。
 
 ## iOS
 
 1. 用 Xcode 打开 `ios/NihongoReading.xcodeproj`。
 2. `ios/NihongoReading/AppConfig.swift` 已写入服务器地址和访问令牌。
 3. 选自己的开发团队，安装到 iPhone。
-4. 上传 App Store Connect 前，确认 `Assets.xcassets` 里的 `AppIcon` 已显示 1024 图标，然后重新 Archive。当前构建号是 `5`。请使用分支 `cursor/deploy-nihongo-backend-8492`，不要用 `main` 或旧的 `cursor/nihongo-ios-app-46c3`。
+4. 上传 App Store Connect 前，确认 `Assets.xcassets` 里的 `AppIcon` 已显示 1024 图标，然后重新 Archive。当前构建号是 `6`。请使用分支 `cursor/deploy-nihongo-backend-8492`，不要用 `main` 或旧的 `cursor/nihongo-ios-app-46c3`。
 
 App 只有今日、笔记、测验。设置页只保留「标注日文读音」。
 
